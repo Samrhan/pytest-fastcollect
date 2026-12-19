@@ -47,7 +47,7 @@ def run_collection(
     if use_parallel:
         cmd.append("--parallel-import")
         if workers:
-            cmd.append(f"--parallel-workers={workers}")
+            cmd.append(f"--parallel-collect-workers={workers}")
 
     start = time.time()
     try:

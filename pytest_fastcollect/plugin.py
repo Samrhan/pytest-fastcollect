@@ -3,8 +3,9 @@
 import os
 import sys
 import importlib.util
+from argparse import SUPPRESS
 from pathlib import Path
-from typing import List, Optional, Any, Set, Tuple, Dict
+from typing import List, Optional, Any, Set, Tuple, Dict, Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import pytest
 from _pytest.python import Module, Class, Function
@@ -311,10 +312,11 @@ def pytest_addoption(parser: Any) -> None:
         help='Pre-import test modules in parallel (experimental)'
     )
     group.addoption(
-        '--parallel-workers',
+        '--parallel-collect-workers',
         type=int,
         default=None,
-        help='Number of parallel import workers (default: CPU count)'
+        help='Number of parallel import workers (default: CPU count). '
+             'The old --parallel-workers spelling works when no other plugin defines it.'
     )
     group.addoption(
         '--fastcollect-auto-daemon',
@@ -352,6 +354,20 @@ def pytest_addoption(parser: Any) -> None:
         default=False,
         help='Check collection daemon health'
     )
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_load_initial_conftests(early_config: Config, parser: Any) -> Iterator[None]:
+    """Keep the old worker flag when another plugin has not registered it."""
+    yield
+    absent = object()
+    if early_config.getoption('--parallel-workers', default=absent) is absent:
+        parser.getgroup('fastcollect').addoption(
+            '--parallel-workers',
+            dest='parallel_collect_workers',
+            type=int,
+            help=SUPPRESS,
+        )
 
 
 def pytest_report_header(config: Config) -> Optional[str]:
@@ -450,7 +466,7 @@ def _parallel_import_modules(file_paths: Set[str], config: Config) -> Tuple[int,
 
     # PHASE 2: Optimize worker count for IO-bound tasks (reading .py/.pyc files)
     # IO-bound operations benefit from oversubscription
-    workers = getattr(config.option, 'parallel_workers', None)
+    workers = config.getoption('--parallel-collect-workers')
     if workers is None:
         cpu_count = os.cpu_count() or DEFAULT_CPU_COUNT
         workers = int(cpu_count * 1.5)  # 1.5x oversubscription for IO-bound

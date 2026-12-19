@@ -127,7 +127,7 @@ pytest --no-fastcollect-cache
 pytest --benchmark-collect
 
 # Experimental: Parallel module import (2.33x faster on pytest itself!)
-pytest --parallel-import --parallel-workers=4
+pytest --parallel-import --parallel-collect-workers=4
 
 # Production-Ready: Collection Daemon (instant re-collection)
 pytest --daemon-start tests/        # Start daemon
@@ -150,7 +150,7 @@ python benchmark_parallel.py     # Test parallel import performance
 - `--fastcollect-clear-cache`: Clear the cache before collection
 - `--benchmark-collect`: **[Recommended]** Benchmark to test if the plugin is beneficial for your project
 - `--parallel-import`: **[Experimental]** Pre-import modules in parallel (default: False)
-- `--parallel-workers=N`: Number of parallel import workers (default: CPU count)
+- `--parallel-collect-workers=N`: Number of parallel import workers (default: CPU count). The previous `--parallel-workers` spelling still works if no other plugin registers it.
 - `--daemon-start`: **[Production-Ready]** Start collection daemon for instant re-collection
 - `--daemon-stop`: Stop the collection daemon gracefully
 - `--daemon-status`: Show comprehensive daemon status (PID, uptime, cached modules, metrics)
@@ -341,7 +341,7 @@ Tested on **5 popular Python projects** to validate real-world performance:
 **NEW**: Pre-import test modules in parallel for additional speedup!
 
 ```bash
-pytest --parallel-import --parallel-workers=4
+pytest --parallel-import --parallel-collect-workers=4
 ```
 
 **Benchmark Results** (with --parallel-import):
@@ -364,7 +364,7 @@ pytest --parallel-import --parallel-workers=4
 **ProcessPoolExecutor** (experimental):
 ```bash
 # Bypass GIL with true process parallelism
-pytest --parallel-import --use-processes --parallel-workers=4
+pytest --parallel-import --use-processes --parallel-collect-workers=4
 ```
 
 **Results**: ProcessPoolExecutor tested but **not recommended**

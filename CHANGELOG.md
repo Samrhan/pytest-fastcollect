@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Use `--parallel-collect-workers` to configure parallel import independently of plugins that register `--parallel-workers`, such as pytest-parallex. The previous option remains available when no other plugin registers it.
+
 ## [0.6.0] - 2025-11-19
 
 ### Added

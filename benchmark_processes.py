@@ -51,9 +51,9 @@ def run_collection(
     cmd = [python_cmd, "-m", "pytest", "--collect-only", "-q", str(test_path)]
 
     if parallel_mode == "threads":
-        cmd.extend(["--parallel-import", f"--parallel-workers={workers}"])
+        cmd.extend(["--parallel-import", f"--parallel-collect-workers={workers}"])
     elif parallel_mode == "processes":
-        cmd.extend(["--parallel-import", "--use-processes", f"--parallel-workers={workers}"])
+        cmd.extend(["--parallel-import", "--use-processes", f"--parallel-collect-workers={workers}"])
 
     start = time.time()
     try:
